@@ -1,0 +1,153 @@
+{
+  "$schema": "https://banyanwealthgraph.com/schemas/clay-http-template.v1.json",
+  "name": "Banyan FL Wealth Graph — Clay HTTP Enrichment & Buy-Box Twin Kit",
+  "version": "4.0.0",
+  "base_url": "https://api.banyanwealthgraph.com",
+  "auth": {
+    "header": "Authorization",
+    "value_template": "Bearer {{BANYAN_API_KEY}}",
+    "starter_key_command": "curl -sX POST https://api.banyanwealthgraph.com/v1/keys/starter | jq -r .api_key",
+    "starter_credit_usd": 5.0
+  },
+  "enrichments": [
+    {
+      "id": "banyan_batch_enrich_pe_strip",
+      "title": "BANYAN Batch Enrich & PE Strip (POST /v1/enrich/batch)",
+      "description": "Enrich up to 500 Florida SMB rows per call, automatically stripping PE/Stealth-PE add-ons. Charges 10¢ per matched clean row (0¢ on misses or stripped PE add-ons).",
+      "method": "POST",
+      "endpoint": "https://api.banyanwealthgraph.com/v1/enrich/batch",
+      "headers": {
+        "Authorization": "Bearer {{BANYAN_API_KEY}}",
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body_template": {
+        "strip_pe": true,
+        "records": [
+          {
+            "external_id": "{{row_id}}",
+            "doc_num": "{{sunbiz_doc_num}}",
+            "domain": "{{company_domain}}",
+            "company_name": "{{company_name}}",
+            "city": "{{city}}",
+            "county": "{{county}}",
+            "fein": "{{fein}}"
+          }
+        ]
+      },
+      "response_field_mappings": {
+        "banyan_matched": "results[0].matched",
+        "banyan_pe_stripped": "results[0].pe_stripped",
+        "banyan_strip_reason": "results[0].strip_reason",
+        "banyan_doc_num": "results[0].doc_num",
+        "banyan_entity_name": "results[0].entity_name",
+        "banyan_owner_name": "results[0].primary_owner_name",
+        "banyan_county": "results[0].county_name",
+        "banyan_sector": "results[0].sector_label",
+        "banyan_subsector": "results[0].target_subsector",
+        "banyan_est_ebitda_usd": "results[0].est_ebitda_usd",
+        "banyan_verified_re_usd": "results[0].total_verified_re_usd",
+        "banyan_owns_building": "results[0].owns_operating_building",
+        "banyan_composite_score": "results[0].banyan_composite_score",
+        "banyan_exit_prob_24m": "results[0].p_any_exit_24m",
+        "banyan_primary_exit_path": "results[0].primary_exit_path",
+        "banyan_tripwire_codes": "results[0].tripwire_codes",
+        "banyan_tripwire_priority": "results[0].tripwire_priority_score",
+        "banyan_why_now_summary": "results[0].why_now_summary",
+        "banyan_verified_domain": "results[0].verified_domain",
+        "banyan_phone": "results[0].extracted_phone",
+        "banyan_email": "results[0].extracted_contact_email",
+        "banyan_verified_rev_floor_usd": "results[0].verified_revenue_floor_usd",
+        "banyan_active_tax_lien": "results[0].flr_active_tax_lien_flag",
+        "banyan_signals": "results[0].signals"
+      },
+      "clay_run_condition": "Only run if {{company_name}} OR {{company_domain}} OR {{sunbiz_doc_num}} is not empty",
+      "pricing": {
+        "cost_cents_per_matched_row": 10,
+        "cost_cents_per_miss": 0,
+        "cost_cents_per_pe_stripped": 0
+      }
+    },
+    {
+      "id": "banyan_twins_acquirer_clone",
+      "title": "BANYAN Buy-Box Twin Search — Clone PE Platform (POST /v1/twins)",
+      "description": "Zero-GPU lookalike sourcing: feed any active FL PE platform name/ID, 1-10 seed Sunbiz doc_nums, or structured buy-box to receive Top N closest clean independent FL founders with similarity_score (0-100) and twin_reasons.",
+      "method": "POST",
+      "endpoint": "https://api.banyanwealthgraph.com/v1/twins",
+      "headers": {
+        "Authorization": "Bearer {{BANYAN_API_KEY}}",
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body_template": {
+        "acquirer_name": "{{pe_platform_name}}",
+        "counties": ["palm-beach", "broward", "miami-dade"],
+        "sba_searcher_ready_only": false,
+        "has_contact_only": true,
+        "limit": 25
+      },
+      "alternate_body_buy_box": {
+        "buy_box": {
+          "sector": "construction-skilled-trades",
+          "target_ebitda_usd": 1200000,
+          "counties": ["palm-beach", "broward", "sarasota", "hillsborough"],
+          "wants_re": true
+        },
+        "sba_searcher_ready_only": true,
+        "has_contact_only": true,
+        "limit": 25
+      },
+      "alternate_body_seeds": {
+        "seed_doc_nums": ["539867"],
+        "has_contact_only": true,
+        "limit": 20
+      },
+      "clay_write_to_table_array_path": "items",
+      "response_field_mappings": {
+        "twin_similarity_score": "similarity_score",
+        "twin_reasons": "twin_reasons",
+        "doc_num": "doc_num",
+        "entity_name": "entity_name",
+        "primary_owner_name": "primary_owner_name",
+        "county_name": "county_name",
+        "city": "city",
+        "sector_label": "sector_label",
+        "est_ebitda_usd": "est_ebitda_usd",
+        "total_verified_re_usd": "total_verified_re_usd",
+        "banyan_composite_score": "banyan_composite_score",
+        "p_any_exit_24m": "p_any_exit_24m",
+        "tripwire_codes": "tripwire_codes",
+        "verified_domain": "verified_domain",
+        "extracted_phone": "extracted_phone",
+        "extracted_contact_email": "extracted_contact_email"
+      },
+      "pricing": {
+        "cost_cents_per_call": 25
+      }
+    },
+    {
+      "id": "banyan_tripwire_webhook",
+      "title": "BANYAN Tripwire Push Webhook -> Clay Incoming Table (POST /v1/webhooks)",
+      "description": "Subscribe a Clay Table Incoming Webhook URL to live Florida Tripwire alerts (MA_COUNSEL, CASH_BALANCE, SBA_PAYOFF, TRUST_DEED_DOMINO, IRS_TAX_LIEN) filtered by counties, sectors, and min_ebitda.",
+      "method": "POST",
+      "endpoint": "https://api.banyanwealthgraph.com/v1/webhooks",
+      "headers": {
+        "Authorization": "Bearer {{BANYAN_API_KEY}}",
+        "Content-Type": "application/json"
+      },
+      "body_template": {
+        "name": "Clay Florida Deal OS Tripwires",
+        "url": "{{CLAY_INCOMING_WEBHOOK_URL}}",
+        "tripwire_codes": ["MA_COUNSEL", "CASH_BALANCE", "SBA_PAYOFF", "TRUST_DEED_DOMINO", "IRS_TAX_LIEN"],
+        "counties": ["Palm Beach", "Broward", "Miami-Dade", "Sarasota", "Collier"],
+        "sectors": ["construction-skilled-trades", "medical-dental-practices"],
+        "min_ebitda": 750000
+      },
+      "test_endpoint": "POST https://api.banyanwealthgraph.com/v1/webhooks/{{webhook_id}}/test",
+      "test_body_dry_run": {
+        "limit": 5,
+        "dispatch": false
+      }
+    }
+  ]
+}

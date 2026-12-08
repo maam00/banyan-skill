@@ -1,0 +1,41 @@
+{
+  "name": "banyan-skill",
+  "version": "4.2.0",
+  "description": "Florida 67-county SMB M&A & private-wealth graph agent skill (48 verticals, 10 FL metros, 14 MCP tools, CLI, and BANYAN -> treg Verified Owner Contact Waterfall).",
+  "repository": "maam00/banyan-skill",
+  "homepage": "https://banyanwealthgraph.com",
+  "license": "MIT",
+  "install": "npx skills add maam00/banyan-skill",
+  "agents": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "cursor",
+    "openclaw"
+  ],
+  "mcp": {
+    "name": "com.banyanwealthgraph/banyan",
+    "transport": "streamable-http",
+    "url": "https://api.banyanwealthgraph.com/mcp",
+    "registryManifest": "registry/server.json"
+  },
+  "skills": [
+    {
+      "name": "banyan",
+      "path": "skills/banyan/SKILL.md",
+      "description": "Source, underwrite, and shortlist clean independent Florida SMB M&A targets across 48 verticals and 10 FL metros, then resolve verified owner cell/email via the BANYAN -> treg waterfall ($0.05-$0.35/target)."
+    }
+  ],
+  "keywords": [
+    "florida",
+    "smb",
+    "m&a",
+    "private-equity",
+    "search-fund",
+    "sba-7a",
+    "wealth-graph",
+    "mcp",
+    "treg",
+    "sunbiz"
+  ]
+}

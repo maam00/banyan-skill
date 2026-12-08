@@ -1,0 +1,76 @@
+{
+  "$schema": "https://docs.openclaw.ai/schemas/openclaw.plugin.json",
+  "id": "banyan-fl-wealth-graph",
+  "name": "Banyan Florida Wealth Graph",
+  "version": "4.2.0",
+  "description": "Zero-hallucination Florida 67-county SMB M&A & private-wealth graph (48 verticals, 10 FL metros, 14 read-only MCP tools, 5-Window Tripwires, and LLC real-estate piercing).",
+  "author": "Banyan Florida Wealth Graph",
+  "homepage": "https://banyanwealthgraph.com",
+  "repository": "https://github.com/maam00/banyan-skill",
+  "license": "MIT",
+  "kind": "mcp-bridge",
+  "mcpServers": {
+    "banyan": {
+      "transport": "streamable-http",
+      "url": "https://api.banyanwealthgraph.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BANYAN_API_KEY}"
+      }
+    }
+  },
+  "skills": [
+    "../../skills/banyan/SKILL.md"
+  ],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "apiKey": {
+        "type": "string",
+        "description": "Banyan Bearer API key (bny_live_...). Provision a free $5.00 starter key at POST https://api.banyanwealthgraph.com/v1/keys/starter.",
+        "secret": true
+      },
+      "defaultPreset": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "sourcing",
+          "outreach",
+          "underwriting",
+          "full"
+        ],
+        "default": "compact",
+        "description": "Default search payload preset for token-efficient agent runs."
+      },
+      "maxCostCentsPerRun": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 5000,
+        "default": 250,
+        "description": "Per-run spend guardrail passed to banyan_export_shortlist / X-Banyan-Max-Cost-Micro."
+      },
+      "slackWebhookUrl": {
+        "type": "string",
+        "description": "Optional Slack incoming webhook URL for weekly Tripwire -> treg -> Slack digests.",
+        "secret": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "activation": {
+    "onCapabilities": [
+      "tool",
+      "resource",
+      "prompt"
+    ]
+  },
+  "tags": [
+    "florida",
+    "smb",
+    "m&a",
+    "private-equity",
+    "search-fund",
+    "mcp",
+    "treg",
+    "tripwires"
+  ]
+}

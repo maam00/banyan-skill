@@ -1,0 +1,240 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.banyanwealthgraph/banyan",
+  "title": "Banyan Florida Private Wealth & Boomer-Transition Graph",
+  "description": "67-county Florida SMB M&A & private-wealth graph: LLC real estate, pensions, tripwires, 48 niches",
+  "version": "4.2.0",
+  "websiteUrl": "https://banyanwealthgraph.com",
+  "repository": {
+    "url": "https://github.com/maam00/banyan-skill",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.banyanwealthgraph.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer API key (`Bearer bny_live_...`). Optional for free discovery (`initialize`, `tools/list`, `resources/list`, `prompts/list`, `banyan_discover`, `banyan_stats`, `banyan_pricing`, `banyan_backtest`, `banyan_buyers`). Provision a free $5.00 starter key via `POST https://api.banyanwealthgraph.com/v1/keys/starter` or `banyan init`.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "banyan-cli",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BANYAN_API_URL",
+          "description": "Remote Banyan API base URL (default: https://api.banyanwealthgraph.com)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "BANYAN_API_KEY",
+          "description": "Banyan Bearer API key (`bny_live_...`)",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "protocolVersion": "2025-03-26",
+      "discoveryUrl": "https://api.banyanwealthgraph.com/llms.txt",
+      "taxonomyUrl": "https://api.banyanwealthgraph.com/v1/taxonomy",
+      "pricingUrl": "https://api.banyanwealthgraph.com/v1/pricing",
+      "starterKeyEndpoint": "https://api.banyanwealthgraph.com/v1/keys/starter",
+      "starterCreditUsd": 5.0,
+      "billingModel": "prepaid-pay-per-call",
+      "coverage": {
+        "counties": 67,
+        "totalSmbs": 65543,
+        "cleanIndependentFounders": 53550,
+        "granularVerticals": 48,
+        "flMetros": 10,
+        "tripwireWindows": 5
+      },
+      "meteringHeaders": [
+        "X-Banyan-Cost-Cents",
+        "X-Banyan-Cost-Micro",
+        "X-Banyan-Balance-Cents",
+        "X-Banyan-Request-Id",
+        "X-Banyan-Terms",
+        "X-Banyan-Data-As-Of"
+      ],
+      "guardrailHeaders": [
+        "X-Banyan-Max-Cost-Micro"
+      ],
+      "legal": {
+        "termsUrl": "https://api.banyanwealthgraph.com/terms",
+        "privacyUrl": "https://api.banyanwealthgraph.com/privacy",
+        "legalUrl": "https://api.banyanwealthgraph.com/legal"
+      },
+      "x402": {
+        "supported": false,
+        "status": "planned",
+        "viaTregPlatformKey": true,
+        "network": "base",
+        "asset": "USDC"
+      },
+      "resources": [
+        {
+          "uri": "banyan://taxonomy",
+          "name": "Banyan 48-Vertical & 10-Metro FL Taxonomy",
+          "mimeType": "application/json",
+          "costCents": 0
+        },
+        {
+          "uri": "banyan://pricing",
+          "name": "Banyan Live Micro-USD Pricing Catalog",
+          "mimeType": "application/json",
+          "costCents": 0
+        },
+        {
+          "uri": "banyan://schema/fields",
+          "name": "Banyan Opportunity Search & Dossier Field Schema",
+          "mimeType": "application/json",
+          "costCents": 0
+        }
+      ],
+      "prompts": [
+        {
+          "name": "source-fl-buybox",
+          "description": "1-turn Florida buy-box sourcing workflow using banyan_discover, banyan_search (preset=compact), and optional banyan_dossier."
+        },
+        {
+          "name": "roast-my-target-list",
+          "description": "Batch-enrich an inbound CRM/target list via banyan_enrich_batch, stripping PE/Stealth-PE add-ons and ranking independent whales."
+        },
+        {
+          "name": "clone-pe-rollup",
+          "description": "Find active FL PE acquirers via banyan_buyers and clone their acquisition DNA into clean independent targets via banyan_twins."
+        },
+        {
+          "name": "call-this-week-radar",
+          "description": "Pull active 5-Window Tripwires (MA_COUNSEL, CASH_BALANCE, SBA_PAYOFF, TRUST_DEED_DOMINO, IRS_TAX_LIEN) and Sunbiz structural filings."
+        }
+      ],
+      "tools": [
+        {
+          "name": "banyan_discover",
+          "costCents": 0,
+          "costMicroUsd": 0,
+          "authRequired": false,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_stats",
+          "costCents": 0,
+          "costMicroUsd": 0,
+          "authRequired": false,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_pricing",
+          "costCents": 0,
+          "costMicroUsd": 0,
+          "authRequired": false,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_backtest",
+          "costCents": 0,
+          "costMicroUsd": 0,
+          "authRequired": false,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_buyers",
+          "costCents": 0,
+          "costMicroUsd": 0,
+          "authRequired": false,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_credits",
+          "costCents": 0,
+          "costMicroUsd": 0,
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_search",
+          "costCents": 5,
+          "costMicroUsd": 50000,
+          "overageCentsPerRowAbove25": 1,
+          "defaultPreset": "compact",
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_export_shortlist",
+          "costCents": 5,
+          "costMicroUsd": 50000,
+          "variableDossierCentsEach": 50,
+          "maxRows": 50,
+          "maxTopDossiers": 5,
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_radar",
+          "costCents": 10,
+          "costMicroUsd": 100000,
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_tripwires",
+          "costCents": 10,
+          "costMicroUsd": 100000,
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_enrich",
+          "costCents": 15,
+          "costMicroUsd": 150000,
+          "missCostCents": 0,
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_enrich_batch",
+          "costCents": 10,
+          "costMicroUsd": 100000,
+          "missCostCents": 0,
+          "maxRows": 50,
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_twins",
+          "costCents": 25,
+          "costMicroUsd": 250000,
+          "authRequired": true,
+          "readOnlyHint": true
+        },
+        {
+          "name": "banyan_dossier",
+          "costCents": 50,
+          "costMicroUsd": 500000,
+          "notFoundCostCents": 0,
+          "defaultCompact": true,
+          "authRequired": true,
+          "readOnlyHint": true
+        }
+      ]
+    }
+  }
+}
